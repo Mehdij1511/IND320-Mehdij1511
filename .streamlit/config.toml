@@ -1,2 +1,18 @@
 [client]
 showSidebarNavigation = false
+
+[theme]
+base = "light"
+primaryColor = "#008571"
+backgroundColor = "#DBF8F4"
+secondaryBackgroundColor = "#F6F6EE"
+textColor = "#025C4F"
+borderColor = "#008571"
+linkColor = "#025C4F"
+baseRadius = "small"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#008571"
+textColor = "#FFFFFF"
+primaryColor = "#DBF8F4"

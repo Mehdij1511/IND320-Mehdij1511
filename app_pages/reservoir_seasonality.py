@@ -1,7 +1,11 @@
 import streamlit as st
 
-from utils.part3_analysis import plot_spectrogram, plot_stl_decomposition
+from utils.part3_analysis import (
+    plot_spectrogram_plotly,
+    plot_stl_decomposition_plotly,
+)
 from utils.part3_streamlit import reservoir_filling_series, select_electricity_area
+from utils.plot_theme import style_nmbu_figure
 
 
 st.title("Reservoir seasonality")
@@ -37,13 +41,14 @@ if stl_tab.open:
         key="part3_stl_trend",
     )
     robust = st.toggle("Robust fitting", value=True, key="part3_stl_robust")
-    figure, _ = plot_stl_decomposition(
+    figure, _ = plot_stl_decomposition_plotly(
         filling,
         seasonal=seasonal,
         trend=trend,
         robust=robust,
     )
-    st.pyplot(figure, clear_figure=True)
+    style_nmbu_figure(figure, height=700)
+    st.plotly_chart(figure, width="stretch")
 
 if spectrogram_tab.open:
     st.subheader("Spectrogram")
@@ -61,9 +66,10 @@ if spectrogram_tab.open:
         value=min(32, window_length - 1),
         key="part3_spectrogram_overlap",
     )
-    figure = plot_spectrogram(
+    figure = plot_spectrogram_plotly(
         filling,
         window_length=window_length,
         window_overlap=window_overlap,
     )
-    st.pyplot(figure, clear_figure=True)
+    style_nmbu_figure(figure, height=500)
+    st.plotly_chart(figure, width="stretch")

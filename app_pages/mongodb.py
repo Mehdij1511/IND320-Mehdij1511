@@ -2,6 +2,7 @@ import plotly.express as px
 import streamlit as st
 
 from utils.mongo_data import load_monthly_flows
+from utils.plot_theme import style_nmbu_figure
 
 
 st.title("MongoDB monthly flows")
@@ -65,6 +66,7 @@ with left:
 			title=f"{selected_connection} - {selected_year}",
 			hole=0.35,
 		)
+		style_nmbu_figure(annual_figure, height=400)
 		st.plotly_chart(annual_figure, width="stretch")
 
 with right:
@@ -105,6 +107,7 @@ with right:
 			},
 			title=f"{selected_connection} - monthly transfer",
 		)
+		style_nmbu_figure(monthly_figure, height=600)
 		st.plotly_chart(monthly_figure, width="stretch")
 
 with st.expander("About the data"):

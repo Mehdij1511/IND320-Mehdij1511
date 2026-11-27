@@ -10,6 +10,7 @@ from utils.entsoe_data import (
 	NORWEGIAN_DOMAINS,
 	fetch_physical_flow,
 )
+from utils.plot_theme import style_nmbu_figure
 
 
 st.title("ENTSO-E physical flows")
@@ -82,5 +83,6 @@ if st.button("Load ENTSO-E data"):
 			},
 			title=f"{partner} - {norwegian_zone} physical flow",
 		)
+		style_nmbu_figure(figure, height=600)
 		st.plotly_chart(figure, width="stretch")
 		st.dataframe(data, hide_index=True, width="stretch")

@@ -1,12 +1,13 @@
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from utils.nve_data import load_reservoir_data
+from utils.part3_streamlit import load_reservoir_data_for_app
+from utils.plot_theme import style_nmbu_figure
 
 
 def load_data():
 	"""Load reservoir data and prepare the percentage values."""
-	data = load_reservoir_data().copy()
+	data = load_reservoir_data_for_app().copy()
 
 	# Convert the filling level from a decimal value to a percentage.
 	data["fyllingsgrad_prosent"] = data["fyllingsgrad"] * 100
@@ -62,11 +63,7 @@ figure = px.bar(
 )
 
 # Apply consistent formatting to make the chart easier to read.
-figure.update_layout(
-    height=500,
-    plot_bgcolor="#F2FBFA",
-    margin={"l": 30, "r": 30, "t": 70, "b": 30},
-)
+style_nmbu_figure(figure, height=500)
 
 # Display the interactive chart in the Streamlit app.
 st.plotly_chart(figure, width="stretch")

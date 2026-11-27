@@ -1,11 +1,12 @@
 import pandas as pd
 import streamlit as st
-from utils.nve_data import AREA_TYPE_LABELS, load_reservoir_data
+from utils.nve_data import AREA_TYPE_LABELS
+from utils.part3_streamlit import load_reservoir_data_for_app
 
 
 def load_data():
 	"""Load reservoir observations and prepare percentage values."""
-	data = load_reservoir_data().copy()
+	data = load_reservoir_data_for_app().copy()
 	data["fyllingsgrad_prosent"] = data["fyllingsgrad"] * 100
 	data["fyllingsgrad_forrige_uke_prosent"] = (
 		data["fyllingsgrad_forrige_uke"] * 100
@@ -57,7 +58,7 @@ if filtered_data.empty:
 	st.info("No data matches the selected filters.")
 else:
 	# Provide one overview row for every column imported from the NVE API.
-	imported_columns = load_reservoir_data().columns
+	imported_columns = data.columns
 	column_summary = pd.DataFrame(
 		{
 			"Imported column": imported_columns,

@@ -19,3 +19,4 @@ pyogrio
 scipy
 scikit-learn
 statsmodels
+river

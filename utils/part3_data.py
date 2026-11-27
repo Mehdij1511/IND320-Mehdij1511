@@ -21,10 +21,10 @@ from utils.mongo_data import (
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 NVE_REGION_FILE = PROJECT_ROOT / "data" / "NVE_shapefiles" / "NVE_Region.shp"
-REGION_CODES = ("RM", "RN", "RS", "RV", "RÃ˜")
-# The assignment groups East as RS+RÃ˜ and North as RM+RN.
+REGION_CODES = ("RM", "RN", "RS", "RV", "R\u00D8")
+# The assignment groups East as RS+RØ and North as RM+RN.
 REGION_IDENTIFIER_MAP = {
-    "NO1": ("RS", "RÃ˜"),
+    "NO1": ("RS", "R\u00D8"),
     "NO2": ("RS",),
     "NO3": ("RM",),
     "NO4": ("RM", "RN"),

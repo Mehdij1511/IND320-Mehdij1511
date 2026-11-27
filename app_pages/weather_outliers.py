@@ -2,9 +2,13 @@ import streamlit as st
 import requests
 
 from utils.mongo_data import era5_mongodb_cache_configured
-from utils.part3_analysis import plot_precipitation_outliers, plot_temperature_anomalies
+from utils.part3_analysis import (
+    plot_weather_anomalies_plotly,
+    plot_weather_satv_plotly,
+)
 from utils.part3_streamlit import load_weather_for_area, select_electricity_area
 from utils.part3_data import Era5ApiBudgetExceeded
+from utils.plot_theme import style_nmbu_figure
 
 
 st.title("Open-Meteo weather outliers")
@@ -58,6 +62,8 @@ if st.button(
             "Open-Meteo did not respond within the time limit. The completed "
             "batches remain cached; please retry later."
         )
+    except (RuntimeError, ValueError) as error:
+        st.error(f"Could not prepare the weather data: {error}")
     else:
         st.session_state["part3_weather_data"] = weather_data
         st.session_state["part3_weather_selection"] = (area_number, year)
@@ -67,13 +73,40 @@ weather_data = st.session_state.get("part3_weather_data")
 if weather_selection != (area_number, year):
     weather_data = None
 
-precipitation_tab, temperature_tab = st.tabs(
-    ["Precipitation SPC", "Temperature LOF"],
-    on_change="rerun",
+weather_property = st.segmented_control(
+    "Weather property",
+    ["Temperature", "Precipitation"],
+    default="Temperature",
+) or "Temperature"
+
+analysis_method = st.selectbox(
+    "Outlier analysis method",
+    ["SATV / SPC", "Local Outlier Factor"],
+    key="part3_outlier_method",
 )
 
-if precipitation_tab.open:
-    st.subheader("Precipitation outliers and SPC limits")
+property_config = {
+    "Temperature": {
+        "value_column": "temperature_2m",
+        "unit": "deg C",
+        "clamp_lower_zero": False,
+        "count_label": "Temperature outliers",
+    },
+    "Precipitation": {
+        "value_column": "precipitation",
+        "unit": "mm",
+        "clamp_lower_zero": True,
+        "count_label": "Precipitation outliers",
+    },
+}[weather_property]
+
+st.subheader(
+    f"{weather_property} outliers (SATV / SPC)"
+    if analysis_method == "SATV / SPC"
+    else f"{weather_property} anomalies (Local Outlier Factor)"
+)
+
+if analysis_method == "SATV / SPC":
     frequency_cutoff = st.slider(
         "DCT frequency cut-off",
         min_value=1,
@@ -89,24 +122,7 @@ if precipitation_tab.open:
         step=0.25,
         key="part3_spc_std",
     )
-    if weather_data is None:
-        st.info("Download the selected area's weather data to view this analysis.")
-    else:
-        figure, summary, outliers = plot_precipitation_outliers(
-            weather_data,
-            frequency_cutoff=frequency_cutoff,
-            n_standard_deviations=standard_deviations,
-        )
-        st.pyplot(figure, clear_figure=True)
-        st.metric(
-            "Precipitation outliers",
-            summary["outliers"],
-            f"{summary['outlier_percentage']:.2f}% of observations",
-        )
-        st.dataframe(outliers, hide_index=True, width="stretch")
-
-if temperature_tab.open:
-    st.subheader("Temperature anomalies using Local Outlier Factor")
+else:
     contamination = st.slider(
         "Expected anomaly proportion",
         min_value=0.001,
@@ -116,17 +132,41 @@ if temperature_tab.open:
         format="%.3f",
         key="part3_lof_contamination",
     )
-    if weather_data is None:
-        st.info("Download the selected area's weather data to view this analysis.")
+
+if weather_data is None:
+    st.info("Download the selected area's weather data to view this analysis.")
+else:
+    try:
+        if analysis_method == "SATV / SPC":
+            figure, summary, outliers = plot_weather_satv_plotly(
+                weather_data,
+                value_column=property_config["value_column"],
+                property_name=weather_property,
+                unit=property_config["unit"],
+                frequency_cutoff=frequency_cutoff,
+                n_standard_deviations=standard_deviations,
+                clamp_lower_zero=property_config["clamp_lower_zero"],
+            )
+            count_value = summary["outliers"]
+            pct_value = summary["outlier_percentage"]
+        else:
+            figure, summary, outliers = plot_weather_anomalies_plotly(
+                weather_data,
+                value_column=property_config["value_column"],
+                property_name=weather_property,
+                unit=property_config["unit"],
+                contamination=contamination,
+            )
+            count_value = summary["anomalies"]
+            pct_value = summary["anomaly_percentage"]
+    except (TypeError, ValueError) as error:
+        st.error(f"Could not analyse {weather_property.lower()} data: {error}")
     else:
-        figure, summary, anomalies = plot_temperature_anomalies(
-            weather_data,
-            contamination=contamination,
-        )
-        st.pyplot(figure, clear_figure=True)
+        style_nmbu_figure(figure, height=500)
+        st.plotly_chart(figure, width="stretch")
         st.metric(
-            "Temperature anomalies",
-            summary["anomalies"],
-            f"{summary['anomaly_percentage']:.2f}% of observations",
+            property_config["count_label"],
+            count_value,
+            f"{pct_value:.2f}% of observations",
         )
-        st.dataframe(anomalies, hide_index=True, width="stretch")
+        st.dataframe(outliers, hide_index=True, width="stretch")

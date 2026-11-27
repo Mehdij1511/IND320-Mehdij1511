@@ -1,12 +1,14 @@
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from utils.nve_data import AREA_TYPE_LABELS, load_reservoir_data
+from utils.nve_data import AREA_TYPE_LABELS
+from utils.part3_streamlit import load_reservoir_data_for_app
+from utils.plot_theme import style_nmbu_figure
 
 
 def load_data():
 	"""Load reservoir data and add percentage-based display columns."""
-	data = load_reservoir_data().copy()
+	data = load_reservoir_data_for_app().copy()
 
 	# Convert decimal values to percentages for easier interpretation.
 	data["fyllingsgrad_prosent"] = data["fyllingsgrad"] * 100
@@ -109,12 +111,8 @@ else:
 	)
 
 # Apply consistent formatting to make the chart easier to read.
-figure.update_layout(
-	height=600,
-	hovermode="x unified",
-	plot_bgcolor="#F2FBFA",
-	margin={"l": 30, "r": 30, "t": 70, "b": 30},
-)
+style_nmbu_figure(figure, height=600)
+figure.update_layout(hovermode="x unified")
 
 # Display the interactive Plotly chart directly in Streamlit.
 st.plotly_chart(figure, width="stretch")

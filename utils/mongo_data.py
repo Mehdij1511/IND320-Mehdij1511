@@ -7,7 +7,7 @@ from uuid import uuid4
 import streamlit as st
 import pandas as pd
 from pymongo import MongoClient, ReturnDocument
-from pymongo.errors import DuplicateKeyError
+from pymongo.errors import DuplicateKeyError, PyMongoError
 from streamlit.errors import StreamlitSecretNotFoundError
 
 
@@ -25,7 +25,13 @@ def _mongodb_uri() -> str | None:
 @st.cache_resource(show_spinner=False)
 def _shared_mongodb_client(uri: str) -> MongoClient:
 	client = MongoClient(uri, serverSelectionTimeoutMS=10000)
-	client.admin.command("ping")
+	try:
+		client.admin.command("ping")
+	except PyMongoError as error:
+		client.close()
+		raise RuntimeError(
+			"Could not connect to MongoDB for the shared weather cache."
+		) from error
 	return client
 
 
@@ -51,7 +57,13 @@ def connect_mongodb() -> MongoClient:
 		)
 
 	client = MongoClient(uri, serverSelectionTimeoutMS=10000)
-	client.admin.command("ping")
+	try:
+		client.admin.command("ping")
+	except PyMongoError as error:
+		client.close()
+		raise RuntimeError(
+			"Could not connect to MongoDB Atlas. Check the connection and credentials."
+		) from error
 	return client
 
 
@@ -260,6 +272,10 @@ def load_monthly_flows() -> pd.DataFrame:
 				{"_id": 0},
 			)
 		)
+	except PyMongoError as error:
+		raise RuntimeError(
+			"Could not read the processed electricity-flow data from MongoDB."
+		) from error
 	finally:
 		client.close()
 
