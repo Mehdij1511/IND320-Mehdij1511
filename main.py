@@ -20,7 +20,7 @@ st.markdown(
     <style>
     .main-text { color: #000000; font-size: 1.5rem; }
     .stApp { background: #DBF8F4; color: #000000; }
-    .block-container { padding: 1.5rem 2rem 3rem 2rem; }
+    .block-container { padding: 3.75rem 2rem 3rem 2rem; }
     .stApp h1 { color: #025C4F; font-size: 2.75rem; }
     .app-brand {
         color: #025C4F;
